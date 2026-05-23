@@ -1,77 +1,139 @@
+
+"use client";
+
+import { useState, useEffect } from "react";
+import CountrySearch from "@/components/CountrySearch";
 import CountryCard from "@/components/CountryCard";
 
-export default async function CountriesPage() {
-  // This page can be statically rendered and cached.
-  let countries = [];
+export default function CountriesPage() {
+  const [countries, setCountries] = useState([]);
+  const [search, setSearch] = useState("");
 
-  try {
-    const res = await fetch(
-      "https://restcountries.com/v3.1/all?fields=cca3,name,flags,capital,region,population",
-      {
-      cache: "force-cache",
-      }
-    );
+  useEffect(() => {
+    async function fetchCountries() {
+      try {
+        const res = await fetch(
+          "https://restcountries.com/v3.1/all?fields=cca3,name,flags,capital,region,population",
+          {
+            cache: "force-cache",
+          }
+        );
 
-    if (!res.ok) {
-      const body = await res.text().catch(() => "<unreadable body>");
-      console.error("Countries fetch failed:", res.status, res.statusText, "body:", body);
-    } else {
-      const data = await res.json();
-      if (Array.isArray(data)) {
-        countries = data;
-      } else if (Array.isArray(data?.data)) {
-        countries = data.data;
-      } else {
-        console.error("Unexpected countries response:", data);
+        if (!res.ok) {
+          const body = await res.text().catch(() => "<unreadable body>");
+          console.error("Countries fetch failed:", res.status, res.statusText, "body:", body);
+        } else {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            setCountries(data);
+          } else if (Array.isArray(data?.data)) {
+            setCountries(data.data);
+          } else {
+            console.error("Unexpected countries response:", data);
+          }
+        }
+      } catch (err) {
+        console.error("Fetch error:", err);
       }
     }
-  } catch (err) {
-    console.error("Fetch error:", err);
-  }
 
-  console.log("Countries loaded:", Array.isArray(countries) ? countries.length : typeof countries, countries?.slice?.(0,3));
+    fetchCountries();
+  }, []);
+
+  console.log("Countries loaded:", Array.isArray(countries) ? countries.length : typeof countries, countries?.slice?.(0, 3));
+
+  const filteredCountries = countries.filter((country) =>
+    country.name.common.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
       <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <section className="overflow-hidden rounded-[32px] border border-slate-800 bg-slate-900/95 p-8 shadow-[0_30px_120px_-60px_rgba(0,0,0,0.75)] backdrop-blur-sm">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div>
+        {/* Hero Section with Search */}
+        <section className="mb-12">
+          <div className="overflow-hidden rounded-[32px] border border-slate-800 bg-gradient-to-br from-slate-900/95 via-slate-900/90 to-slate-950/95 p-8 shadow-[0_30px_120px_-60px_rgba(0,0,0,0.75)] backdrop-blur-sm">
+            <div className="mb-8">
               <p className="text-sm uppercase tracking-[0.24em] text-sky-400">World Explorer</p>
               <h1 className="mt-4 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-                Discover the world with a polished country atlas.
+                Discover the world
               </h1>
-              <p className="mt-4 max-w-2xl text-base leading-8 text-slate-400">
+              <p className="mt-2 max-w-2xl text-base leading-8 text-slate-400">
                 Browse country cards, explore key facts, and open detailed country pages with a modern dark interface.
               </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-              <div className="rounded-3xl border border-slate-800 bg-slate-950 p-5 shadow-sm">
-                <p className="text-sm uppercase tracking-[0.24em] text-slate-500">Countries loaded</p>
+            {/* Search Component */}
+            <div className="mb-8">
+              <label className="mb-3 block text-sm font-medium uppercase tracking-[0.12em] text-slate-300">
+                Search Countries
+              </label>
+              <CountrySearch search={search} setSearch={setSearch} />
+            </div>
+
+            {/* Stats Grid */}
+            <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-3">
+              <div className="rounded-2xl border border-slate-800/50 bg-slate-950/50 p-5 shadow-sm transition-all hover:border-slate-700 hover:bg-slate-900/50">
+                <p className="text-sm uppercase tracking-[0.24em] text-slate-500">Total Countries</p>
                 <p className="mt-3 text-3xl font-semibold text-white">{countries.length}</p>
               </div>
-              <div className="rounded-3xl border border-slate-800 bg-slate-950 p-5 shadow-sm">
-                <p className="text-sm uppercase tracking-[0.24em] text-slate-500">Showing</p>
-                <p className="mt-3 text-3xl font-semibold text-white">Top 20 cards</p>
+              <div className="rounded-2xl border border-slate-800/50 bg-slate-950/50 p-5 shadow-sm transition-all hover:border-slate-700 hover:bg-slate-900/50">
+                <p className="text-sm uppercase tracking-[0.24em] text-slate-500">Showing Results</p>
+                <p className="mt-3 text-3xl font-semibold text-sky-400">{filteredCountries.length}</p>
+              </div>
+              <div className="rounded-2xl border border-slate-800/50 bg-slate-950/50 p-5 shadow-sm transition-all hover:border-slate-700 hover:bg-slate-900/50">
+                <p className="text-sm uppercase tracking-[0.24em] text-slate-500">Displayed</p>
+                <p className="mt-3 text-3xl font-semibold text-sky-400">
+                  {Math.min(filteredCountries.length, 20)}
+                </p>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="mt-10 space-y-6">
-          <div className="rounded-[32px] border border-slate-800 bg-slate-900 p-6 shadow-[0_24px_80px_-40px_rgba(0,0,0,0.65)]">
-            <h2 className="text-2xl font-semibold text-white">Country gallery</h2>
-            <p className="mt-3 text-slate-400">
-              Flip through curated country cards and select any nation to view a sleek detail page.
+        {/* Gallery Section */}
+        <section className="space-y-6">
+          <div className="rounded-[32px] border border-slate-800 bg-slate-900/50 p-8 shadow-[0_24px_80px_-40px_rgba(0,0,0,0.65)] backdrop-blur-sm">
+            <h2 className="text-3xl font-semibold text-white">Country Gallery</h2>
+            <p className="mt-2 text-slate-400">
+              {search ? (
+                <>
+                  Showing <span className="font-semibold text-sky-400">{filteredCountries.length}</span> results for{" "}
+                  <span className="italic text-sky-300">"{search}"</span>
+                </>
+              ) : (
+                <>Explore all <span className="font-semibold text-sky-400">{countries.length}</span> countries in the world</>
+              )}
             </p>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-2">
-            {countries.slice(0, 20).map((country) => (
-              <CountryCard key={country.cca3} country={country} />
-            ))}
-          </div>
+          {/* Country Cards Grid */}
+          {filteredCountries.length > 0 ? (
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-2">
+              {filteredCountries.slice(0, 20).map((country) => (
+                <CountryCard key={country.cca3} country={country} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-[32px] border border-slate-800 border-dashed bg-slate-900/30 p-16 text-center">
+              <svg
+                className="mx-auto h-16 w-16 text-slate-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+              <h3 className="mt-4 text-xl font-semibold text-slate-300">No countries found</h3>
+              <p className="mt-2 text-slate-400">
+                Try adjusting your search term for "{search}"
+              </p>
+            </div>
+          )}
         </section>
       </div>
     </main>
