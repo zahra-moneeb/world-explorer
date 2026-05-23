@@ -4,10 +4,14 @@
 import { useState, useEffect } from "react";
 import CountrySearch from "@/components/CountrySearch";
 import CountryCard from "@/components/CountryCard";
+import RegionFilter from "@/components/RegionFilter";
+import SortFilter from "@/components/SortFilter";
 
 export default function CountriesPage() {
   const [countries, setCountries] = useState([]);
   const [search, setSearch] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState("All");
+  const [sortOrder, setSortOrder] = useState("default");
 
   useEffect(() => {
     async function fetchCountries() {
@@ -42,16 +46,46 @@ export default function CountriesPage() {
 
   console.log("Countries loaded:", Array.isArray(countries) ? countries.length : typeof countries, countries?.slice?.(0, 3));
 
-  const filteredCountries = countries.filter((country) =>
-    country.name.common.toLowerCase().includes(search.toLowerCase())
-  );
+  // const filteredCountries = countries.filter((country) =>
+  //   country.name.common.toLowerCase().includes(search.toLowerCase())
+  // );
 
+  const filteredCountries = countries.filter((country) => {
+  const matchesSearch = country.name.common
+    .toLowerCase()
+    .includes(search.toLowerCase());
+
+  const matchesRegion = 
+    selectedRegion === "All" ||
+    country.region === selectedRegion;
+
+  return matchesSearch && matchesRegion;
+});
+// for sorting, compare population values
+let sortedCountries = filteredCountries;
+
+if (sortOrder !== "default") {
+  sortedCountries = [...filteredCountries].sort((a, b) => {
+    if (sortOrder === "asc") {
+      return a.population - b.population;
+    }
+
+    return b.population - a.population;
+  });
+}
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
       <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {/* Hero Section with Search */}
         <section className="mb-12">
-          <div className="overflow-hidden rounded-[32px] border border-slate-800 bg-gradient-to-br from-slate-900/95 via-slate-900/90 to-slate-950/95 p-8 shadow-[0_30px_120px_-60px_rgba(0,0,0,0.75)] backdrop-blur-sm">
+          <div className="relative overflow-hidden rounded-[32px] border border-slate-800 bg-gradient-to-br from-slate-900/95 via-slate-900/90 to-slate-950/95 p-8 shadow-[0_30px_120px_-60px_rgba(0,0,0,0.75)] backdrop-blur-sm">
+            {/* Background Image */}
+            <img
+              src="/glob.jpg"
+              alt="World Globe Background"
+              className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-40 scale-105 blur-[2px]"
+              aria-hidden="true"
+            />
             <div className="mb-8">
               <p className="text-sm uppercase tracking-[0.24em] text-sky-400">World Explorer</p>
               <h1 className="mt-4 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
@@ -68,6 +102,19 @@ export default function CountriesPage() {
                 Search Countries
               </label>
               <CountrySearch search={search} setSearch={setSearch} />
+            </div>
+
+
+            {/* Filters Row */}
+            <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+              <RegionFilter
+                selectedRegion={selectedRegion}
+                setSelectedRegion={setSelectedRegion}
+              />
+              <SortFilter
+                sortOrder={sortOrder}
+                setSortOrder={setSortOrder}
+              />
             </div>
 
             {/* Stats Grid */}
@@ -109,7 +156,7 @@ export default function CountriesPage() {
           {/* Country Cards Grid */}
           {filteredCountries.length > 0 ? (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-2">
-              {filteredCountries.slice(0, 20).map((country) => (
+              {sortedCountries.slice(0, 20).map((country) => (
                 <CountryCard key={country.cca3} country={country} />
               ))}
             </div>
