@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
-import CountryCard from "./CountryCard";
 
 export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -17,9 +16,7 @@ export default function Navbar() {
   useEffect(() => {
     async function fetchCountries() {
       try {
-        const res = await fetch(
-          "https://restcountries.com/v3.1/all?fields=cca3,name,flags,capital,region,population"
-        );
+        const res = await fetch("/api/countries");
         if (res.ok) {
           const data = await res.json();
           setCountries(Array.isArray(data) ? data : []);
@@ -173,7 +170,7 @@ export default function Navbar() {
                       />
                     </svg>
                     <p className="text-sm text-slate-400">
-                      No countries found for "{searchQuery}"
+                      No countries found for &quot;{searchQuery}&quot;
                     </p>
                   </div>
                 )}

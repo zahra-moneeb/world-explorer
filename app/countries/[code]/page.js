@@ -1,20 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
-
-async function getCountry(code) {
-  const res = await fetch(`https://restcountries.com/v3.1/alpha/${code}`);
-
-  if (!res.ok) {
-    throw new Error("Failed to fetch country");
-  }
-
-  return res.json();
-}
+import { notFound } from "next/navigation";
+import { getCountryByCode } from "@/lib/countries";
 
 async function CountryDetails({ params }) {
   const { code } = await params;
-  const data = await getCountry(code);
-  const country = data[0];
+  const country = await getCountryByCode(code);
+
+  if (!country) {
+    notFound();
+  }
 
   const languages = Object.values(country.languages || {});
   const currencies = Object.values(country.currencies || {}).map((currency) => currency.name);

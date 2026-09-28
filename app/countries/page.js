@@ -9,59 +9,55 @@ import SortFilter from "@/components/SortFilter";
 
 export default function CountriesPage() {
   const [countries, setCountries] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [selectedRegion, setSelectedRegion] = useState("All");
   const [sortOrder, setSortOrder] = useState("default");
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function fetchCountries() {
       try {
-        const res = await fetch(
-          "https://restcountries.com/v3.1/all?fields=cca3,name,flags,capital,region,population",
-          {
-            cache: "force-cache",
-          }
-        );
+        const res = await fetch("/api/countries", { signal: controller.signal });
+        const data = await res.json();
 
         if (!res.ok) {
-          const body = await res.text().catch(() => "<unreadable body>");
-          console.error("Countries fetch failed:", res.status, res.statusText, "body:", body);
-        } else {
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            setCountries(data);
-          } else if (Array.isArray(data?.data)) {
-            setCountries(data.data);
-          } else {
-            console.error("Unexpected countries response:", data);
-          }
+          throw new Error(data.error || "Unable to load countries.");
         }
+
+        if (!Array.isArray(data)) {
+          throw new Error("The countries API returned an unexpected response.");
+        }
+
+        setCountries(data);
       } catch (err) {
-        console.error("Fetch error:", err);
+        if (err.name !== "AbortError") {
+          setError(err.message || "Unable to load countries.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
     fetchCountries();
+
+    return () => controller.abort();
   }, []);
 
-  console.log("Countries loaded:", Array.isArray(countries) ? countries.length : typeof countries, countries?.slice?.(0, 3));
-
-  // const filteredCountries = countries.filter((country) =>
-  //   country.name.common.toLowerCase().includes(search.toLowerCase())
-  // );
-
   const filteredCountries = countries.filter((country) => {
-  const matchesSearch = country.name.common
-    .toLowerCase()
-    .includes(search.toLowerCase());
+  const matchesSearch = country.name.common.toLowerCase().includes(search.toLowerCase());
 
-  const matchesRegion = 
+  const matchesRegion =
     selectedRegion === "All" ||
     country.region === selectedRegion;
 
   return matchesSearch && matchesRegion;
-});
-// for sorting, compare population values
+  });
+
 let sortedCountries = filteredCountries;
 
 if (sortOrder !== "default") {
@@ -145,7 +141,7 @@ if (sortOrder !== "default") {
               {search ? (
                 <>
                   Showing <span className="font-semibold text-sky-400">{filteredCountries.length}</span> results for{" "}
-                  <span className="italic text-sky-300">"{search}"</span>
+                  <span className="italic text-sky-300">&quot;{search}&quot;</span>
                 </>
               ) : (
                 <>Explore all <span className="font-semibold text-sky-400">{countries.length}</span> countries in the world</>
@@ -154,7 +150,15 @@ if (sortOrder !== "default") {
           </div>
 
           {/* Country Cards Grid */}
-          {filteredCountries.length > 0 ? (
+          {loading ? (
+            <div className="rounded-[32px] border border-slate-800 bg-slate-900/30 p-16 text-center text-slate-300">
+              Loading countries...
+            </div>
+          ) : error ? (
+            <div role="alert" className="rounded-[32px] border border-rose-800 bg-rose-950/30 p-8 text-center text-rose-200">
+              {error}
+            </div>
+          ) : filteredCountries.length > 0 ? (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-2">
               {sortedCountries.slice(0, 20).map((country) => (
                 <CountryCard key={country.cca3} country={country} />
@@ -177,7 +181,7 @@ if (sortOrder !== "default") {
               </svg>
               <h3 className="mt-4 text-xl font-semibold text-slate-300">No countries found</h3>
               <p className="mt-2 text-slate-400">
-                Try adjusting your search term for "{search}"
+                Try adjusting your search term for &quot;{search}&quot;
               </p>
             </div>
           )}
