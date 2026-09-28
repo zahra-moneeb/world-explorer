@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+#  World Explorer
 
-## Getting Started
+World Explorer is a modern Next.js application that lets users explore detailed information about countries around the world using real API data.
 
-First, run the development server:
+The project focuses on learning and practicing modern Next.js (App Router) concepts with real-world features like routing, data fetching, and UI states.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+##  Features
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+- Next.js App Router structure
+- File-based routing system
+- Shared layouts across pages
+- Dynamic routes for country details
+- Server and Client Components
+- Fetching real data from external API
+- Static rendering and caching strategies
+- Dynamic rendering when needed
+- Search functionality to filter countries
+- Custom loading UI using `loading.js`
+- Custom 404 page using `not-found.js`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+##  API Used
 
-To learn more about Next.js, take a look at the following resources:
+This project uses the **REST Countries API** to fetch information about countries, including:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Country name
+- Flag
+- Population
+- Region
+- Languages
+- Currencies
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+##  Project Purpose
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+This project was built as a learning project to understand:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- How routing works in Next.js App Router
+- How to fetch and display real API data
+- How to handle loading and error states
+- How to build dynamic pages using route parameters
+- How to structure a scalable Next.js project
+
+---
+
+##  Run Locally
+
+To run this project on your local machine: http://localhost:3000
+
+## Basic Structure
+app/
+ ├── page.js
+ ├── layout.js
+ ├── loading.js
+ ├── not-found.js
+ └── countries/
+      ├── page.js
+      ├── loading.js
+      └── [code]/
+
+
